@@ -83,6 +83,7 @@ Esta guía explica cómo poner en marcha el orquestador de **589**.
 npm start        # arranca src/servidor.js cargando la configuración de .env
 npm run check    # comprueba la sintaxis de todos los archivos de src/
 npm test         # tests del backend
+node --env-file=.env scripts/pares-juno.mjs [ACTIVO]   # pares de conversión de Juno; avisa si aparece ACTIVO (por defecto RLUSD)
 ```
 
 Para arrancar solo la API, sin trabajadores en segundo plano, pon `EJECUTAR_TRABAJADORES=0` en `.env`.

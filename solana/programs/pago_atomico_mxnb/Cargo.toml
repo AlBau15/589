@@ -1,0 +1,39 @@
+[package]
+name = "pago_atomico_mxnb"
+version = "0.1.0"
+description = "Pago atómico en MXNB con reparto creador / plataforma (prototipo Solana)"
+edition = "2021"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "pago_atomico_mxnb"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+custom-heap = []
+custom-panic = []
+anchor-debug = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = "=1.2.2"
+anchor-spl = "=1.2.2"
+solana-instructions-sysvar = "3.0.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
+
+[dev-dependencies]
+litesvm = { version = "=0.18.5", features = ["precompiles"] }
+litesvm-token = "=0.18.5"
+solana-clock = "3"
+solana-ed25519-program = "3"
+solana-instruction = "3"
+solana-keypair = "3"
+solana-signer = "3"
+solana-transaction = "4"

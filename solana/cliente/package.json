@@ -1,0 +1,19 @@
+{
+  "name": "pago-atomico-mxnb-solana-cliente",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cliente del prototipo en Solana: firma de órdenes, instrucciones y demo en devnet",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "demo": "node demo-devnet.mjs"
+  },
+  "engines": {
+    "node": ">=22.3"
+  },
+  "dependencies": {
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4"
+  }
+}

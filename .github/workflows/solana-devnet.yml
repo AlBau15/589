@@ -1,0 +1,103 @@
+name: Solana devnet (prototipo)
+
+# Se lanza a mano desde la pestaña Actions. Despliega un programa nuevo en Solana devnet y ejecuta la demo:
+# token de prueba, orden firmada por el operador, pago desde un comprador sin SOL, reparto 95/5 y
+# rechazo del doble cobro. El resumen del job enlaza todo en el explorador de Solana.
+#
+# Secrets del environment "solana-devnet":
+#   SOLANA_DEVNET_KEYPAIR   wallet SOLO de devnet con ~5 SOL (JSON de solana-keygen o clave base58 de Phantom)
+#   SOLANA_DEVNET_RPC_URL   opcional: RPC de devnet (por defecto, la pública)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: solana-devnet
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    name: desplegar y probar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: solana-devnet
+    defaults:
+      run:
+        working-directory: solana
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust estable
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-build-sbf
+            ~/.cargo/registry
+            ~/.cache/solana
+          key: solana-devnet-${{ runner.os }}-${{ hashFiles('solana/Cargo.lock') }}
+          restore-keys: solana-devnet-${{ runner.os }}-
+
+      - name: Instalar herramientas de Solana
+        run: |
+          set -euo pipefail
+          command -v cargo-build-sbf || cargo install cargo-build-sbf --version 4.6.0 --locked
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.5.1/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: solana/cliente/package-lock.json
+
+      - name: Preparar la wallet de devnet
+        env:
+          CLAVE: ${{ secrets.SOLANA_DEVNET_KEYPAIR }}
+          RPC: ${{ secrets.SOLANA_DEVNET_RPC_URL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          node cliente/clave.mjs > "$RUNNER_TEMP/wallet.json"
+          RPC="${RPC:-https://api.devnet.solana.com}"
+          echo "SOLANA_RPC_URL=$RPC" >> "$GITHUB_ENV"
+          solana config set --url "$RPC" --keypair "$RUNNER_TEMP/wallet.json" > /dev/null
+          if ! solana genesis-hash | grep -q EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG; then
+            echo "::error::La RPC no es de devnet. Este workflow solo despliega en devnet."
+            exit 1
+          fi
+          echo "Wallet: $(solana address) · saldo: $(solana balance)"
+          lamports=$(solana balance --lamports | awk '{print $1}')
+          if (( lamports < 4000000000 )); then
+            echo "::error::La wallet $(solana address) necesita al menos 4 SOL de devnet. Pídelos en faucet.solana.com"
+            exit 1
+          fi
+
+      - name: Generar el ID del programa y compilar
+        run: |
+          set -euo pipefail
+          mkdir -p target/deploy
+          solana-keygen new --no-bip39-passphrase --silent --force -o target/deploy/pago_atomico_mxnb-keypair.json
+          ID=$(solana-keygen pubkey target/deploy/pago_atomico_mxnb-keypair.json)
+          sed -i "s/declare_id!(\"[1-9A-HJ-NP-Za-km-z]*\")/declare_id!(\"$ID\")/" programs/pago_atomico_mxnb/src/lib.rs
+          grep -q "declare_id!(\"$ID\")" programs/pago_atomico_mxnb/src/lib.rs
+          echo "PROGRAMA=$ID" >> "$GITHUB_ENV"
+          cargo build-sbf --manifest-path programs/pago_atomico_mxnb/Cargo.toml
+
+      - name: Desplegar en devnet
+        run: solana program deploy --program-id target/deploy/pago_atomico_mxnb-keypair.json target/deploy/pago_atomico_mxnb.so
+
+      - name: Demo de compra
+        working-directory: solana/cliente
+        run: |
+          npm ci
+          KEYPAIR="$RUNNER_TEMP/wallet.json" node demo-devnet.mjs
+
+      - name: Borrar la wallet del runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wallet.json"

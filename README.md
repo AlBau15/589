@@ -39,7 +39,8 @@ Para hacer una compra de prueba, consulta [Probar una compra en testnet](docs/co
 - **Contrato:** Solidity 0.8.24, OpenZeppelin v5, Foundry. 35 tests, incluidos de fuzzing y un vector de firma compartido con el backend.
 - **Backend:** Node.js 22 + Express, viem, PostgreSQL. Tests con `node --test`.
 - **Integraciones:** Privy (autenticación y smart wallets), Juno / Bitso (SPEI, MXNB, USDC), Bridge (USD por ACH).
-- **CI:** GitHub Actions compila y prueba el contrato y el backend en cada pull request. Hay workflows manuales para desplegar en Sepolia y firmar órdenes de prueba.
+- **Prototipo en Solana:** el mismo pago atómico como programa de Rust con Anchor, con tests en LiteSVM y una demo en devnet. Ver [`solana/`](solana/README.md).
+- **CI:** GitHub Actions compila y prueba el contrato, el backend y el prototipo de Solana en cada pull request. Hay workflows manuales para desplegar en Sepolia y firmar órdenes de prueba.
 
 ## Empezar
 

@@ -48,3 +48,45 @@ jobs:
 
       - name: Tests
         run: forge test -vvv
+
+  solana:
+    name: solana
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: solana
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust estable
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-build-sbf
+            ~/.cargo/registry
+            ~/.cache/solana
+            solana/target
+          key: solana-${{ runner.os }}-${{ hashFiles('solana/Cargo.lock') }}
+          restore-keys: solana-${{ runner.os }}-
+
+      - name: Instalar cargo-build-sbf
+        run: command -v cargo-build-sbf || cargo install cargo-build-sbf --version 4.6.0 --locked
+
+      - name: Compilar el programa (SBF)
+        run: cargo build-sbf --manifest-path programs/pago_atomico_mxnb/Cargo.toml
+
+      - name: Tests del programa (unitarios y LiteSVM)
+        run: cargo test
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: solana/cliente/package-lock.json
+
+      - name: Tests del cliente
+        working-directory: solana/cliente
+        run: npm ci && npm test

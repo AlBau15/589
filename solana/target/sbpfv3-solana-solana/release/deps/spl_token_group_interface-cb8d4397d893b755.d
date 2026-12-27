@@ -1,0 +1,10 @@
+/home/user/589/solana/target/sbpfv3-solana-solana/release/deps/spl_token_group_interface-cb8d4397d893b755.d: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/instruction.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/state.rs
+
+/home/user/589/solana/target/sbpfv3-solana-solana/release/deps/libspl_token_group_interface-cb8d4397d893b755.rlib: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/instruction.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/state.rs
+
+/home/user/589/solana/target/sbpfv3-solana-solana/release/deps/libspl_token_group_interface-cb8d4397d893b755.rmeta: /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/lib.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/error.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/instruction.rs /root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/state.rs
+
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/lib.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/error.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/instruction.rs:
+/root/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/spl-token-group-interface-0.7.2/src/state.rs:

@@ -144,3 +144,10 @@ export async function obtenerTransaccion(id) {
   const r = await llamar('GET', `/mint_platform/v1/transactions/${encodeURIComponent(id)}`);
   return r.payload ?? r;
 }
+
+// Pares de conversión disponibles en la cuenta y sus límites (p. ej. MXNB → USDC).
+// Documentado como "Get Available Pairs" en la guía de conversiones de Juno.
+export async function obtenerParesConversion() {
+  const r = await llamar('GET', '/mint_platform/v1/retrieve_conversion_assets');
+  return r.payload ?? r;
+}

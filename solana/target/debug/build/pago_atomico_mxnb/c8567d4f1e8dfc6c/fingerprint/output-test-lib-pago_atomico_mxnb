@@ -1,1 +1,0 @@
-{"$message_type":"unused_extern","lint_level":"force-warn","unused_extern_names":["litesvm","litesvm_token","solana_clock","solana_ed25519_program","solana_instruction","solana_keypair","solana_signer","solana_transaction"]}

@@ -1,1 +1,0 @@
-{"$message_type":"unused_extern","lint_level":"force-warn","unused_extern_names":["bincode","qualifier_attr","solana_account","solana_clock","solana_svm_feature_set","solana_syscalls"]}

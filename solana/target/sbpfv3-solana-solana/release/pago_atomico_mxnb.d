@@ -1,1 +1,0 @@
-/home/user/589/solana/target/sbpfv3-solana-solana/release/pago_atomico_mxnb.so: /home/user/589/solana/programs/pago_atomico_mxnb/src/lib.rs /home/user/589/solana/programs/pago_atomico_mxnb/src/mensaje.rs

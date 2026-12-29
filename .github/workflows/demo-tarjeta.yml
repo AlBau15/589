@@ -1,0 +1,93 @@
+name: Demo de pago con tarjeta (Arbitrum Sepolia)
+
+# Se lanza a mano. Crea un cobro de prueba en Stripe, espera a que se pague con una tarjeta de prueba
+# y reparte el mismo monto en MXNB con el contrato. No usa dinero real.
+#
+# Usa del environment "arbitrum-sepolia":
+#   STRIPE_SECRET_KEY         clave de prueba de Stripe (sk_test_... o rk_test_...); rechaza las reales
+#   OPERADOR_PRIVATE_KEY      clave del operador, que aquí también es la wallet de la plataforma
+#                             (si no existe, usa DEPLOYER_PRIVATE_KEY)
+#   ARBITRUM_SEPOLIA_RPC_URL  URL de RPC de Arbitrum Sepolia
+
+on:
+  workflow_dispatch:
+    inputs:
+      creador:
+        description: Wallet del vendedor (0x...)
+        required: true
+      monto:
+        description: Monto en pesos (de 10 a 10000)
+        required: true
+        default: "100"
+      cobro:
+        description: "Opcional: cobro ya creado (cs_test_...) para retomar su reparto"
+        required: false
+      contrato:
+        description: Dirección del contrato PagoAtomicoMXNB
+        required: true
+        default: "0xFFcBE0476f7F1601D06Cc452455E4F148a12Cf46"
+
+permissions:
+  contents: read
+
+# Un reparto a la vez: todos usan la misma wallet
+concurrency:
+  group: demo-tarjeta
+
+# Son dos jobs porque GitHub solo muestra el resumen de un job cuando termina: así el enlace de pago
+# aparece mientras el segundo espera.
+jobs:
+  crear:
+    name: 1. Crear el enlace de pago
+    if: github.ref == 'refs/heads/main' && inputs.cobro == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: arbitrum-sepolia
+    outputs:
+      cobro: ${{ steps.crear.outputs.cobro }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Crear el enlace de pago
+        id: crear
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          OPERADOR_PRIVATE_KEY: ${{ secrets.OPERADOR_PRIVATE_KEY || secrets.DEPLOYER_PRIVATE_KEY }}
+          ARBITRUM_RPC_URL: ${{ secrets.ARBITRUM_SEPOLIA_RPC_URL }}
+          CONTRATO: ${{ inputs.contrato }}
+          CREADOR: ${{ inputs.creador }}
+          MONTO: ${{ inputs.monto }}
+        run: node scripts/demo-tarjeta.mjs crear "$CONTRATO" "$CREADOR" "$MONTO"
+
+  repartir:
+    name: 2. Esperar el pago y repartirlo
+    needs: crear
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.crear.result == 'success' || inputs.cobro != '') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: arbitrum-sepolia
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Esperar el pago y repartirlo
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          OPERADOR_PRIVATE_KEY: ${{ secrets.OPERADOR_PRIVATE_KEY || secrets.DEPLOYER_PRIVATE_KEY }}
+          ARBITRUM_RPC_URL: ${{ secrets.ARBITRUM_SEPOLIA_RPC_URL }}
+          CONTRATO: ${{ inputs.contrato }}
+          COBRO: ${{ inputs.cobro || needs.crear.outputs.cobro }}
+        run: node scripts/demo-tarjeta.mjs repartir "$CONTRATO" "$COBRO"

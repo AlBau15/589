@@ -76,7 +76,7 @@ export function crearStripe({ clave, pedir = fetch }) {
         '/checkout/sessions',
         {
           mode: 'payment',
-          'payment_method_types[0]': 'card',
+          'allowed_payment_method_types[0]': 'card',
           'line_items[0][quantity]': '1',
           'line_items[0][price_data][currency]': 'mxn',
           'line_items[0][price_data][unit_amount]': String(centavos),

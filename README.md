@@ -8,6 +8,22 @@ Orquestador de pagos en **MXNB** (peso mexicano digital) sobre **Arbitrum**. Un 
 > [!WARNING]
 > **Proyecto en fase de pruebas.** Desplegado solo en Arbitrum Sepolia (testnet). El contrato **no ha sido auditado**: no lo uses con fondos reales.
 
+> [!NOTE]
+> Proyecto independiente. No está afiliado a Bitso, Juno, Stripe, Privy ni Bridge, ni cuenta con su respaldo.
+
+## Estado
+
+| Parte | Estado |
+|---|---|
+| Contrato en testnet | Funciona: dos compras de 100 MXNB repartidas 95/5 |
+| Pago con tarjeta de prueba (Stripe) | Funciona en testnet |
+| Revisión de seguridad interna | Hecha; quedan puntos pendientes |
+| Backend con Privy, Juno y Bridge | Programado y con tests; falta probarlo con los servicios reales |
+| Reembolsos y contracargos | Sin resolver: los pagos del contrato son definitivos |
+| Auditoría externa | Pendiente |
+
+Las transacciones están en [Pruebas en Arbitrum Sepolia](docs/pruebas-sepolia.md).
+
 ## Cómo funciona
 
 ```text
@@ -24,6 +40,20 @@ Orquestador de pagos en **MXNB** (peso mexicano digital) sobre **Arbitrum**. Un 
 2. **El comprador paga** con su smart wallet ([Privy](https://www.privy.io/), con paymaster) en una sola operación.
 3. **El contrato verifica la firma** y reparte el pago. Rechaza firmas falsas, órdenes alteradas o caducadas, y pagos repetidos.
 
+## Demo: pago con tarjeta
+
+El cliente paga con tarjeta en una página de Stripe y no necesita wallet ni criptomonedas. El contrato reparte el mismo monto en MXNB.
+
+```text
+ Tarjeta de prueba ──▶ Stripe ──confirma──▶ Wallet de la plataforma
+                                                   │  approve, después pagarOrden
+                                                   ▼
+                                           PagoAtomicoMXNB ──▶ 95 % vendedor
+                                                           └─▶  5 % tesorería
+```
+
+Stripe confirma el cobro, pero no financia el reparto: los MXNB salen de un fondo de la plataforma. Pasos y límites en [Demo de pago con tarjeta](docs/demo-tarjeta.md).
+
 ## Despliegue de prueba (Arbitrum Sepolia)
 
 | | |
@@ -32,15 +62,15 @@ Orquestador de pagos en **MXNB** (peso mexicano digital) sobre **Arbitrum**. Un 
 | Token MXNB (Juno) | [`0x82B9e52b26A2954E113F94Ff26647754d5a4247D`](https://sepolia.arbiscan.io/address/0x82B9e52b26A2954E113F94Ff26647754d5a4247D) |
 | Comisión de la plataforma | 5 % (máximo permitido por el contrato: 30 %) |
 
-Para hacer una compra de prueba, consulta [Probar una compra en testnet](docs/contrato.md#probar-una-compra-en-testnet-sin-backend).
+Para hacer una compra de prueba sin tarjeta, consulta [Probar una compra en testnet](docs/contrato.md#probar-una-compra-en-testnet-sin-backend).
 
 ## Tecnología
 
-- **Contrato:** Solidity 0.8.24, OpenZeppelin v5, Foundry. 35 tests, incluidos de fuzzing y un vector de firma compartido con el backend.
+- **Contrato:** Solidity 0.8.24, OpenZeppelin v5, Foundry. 43 tests, incluidos fuzzing, invariantes, simulaciones de ataque y un vector de firma compartido con el backend.
 - **Backend:** Node.js 22 + Express, viem, PostgreSQL. Tests con `node --test`.
-- **Integraciones:** Privy (autenticación y smart wallets), Juno / Bitso (SPEI, MXNB, USDC), Bridge (USD por ACH).
+- **Integraciones:** Privy (autenticación y smart wallets), Juno / Bitso (SPEI, MXNB, USDC), Bridge (USD por ACH). Stripe, en modo de prueba, solo para la demo con tarjeta.
 - **Prototipo en Solana:** el mismo pago atómico como programa de Rust con Anchor, con tests en LiteSVM y una demo en devnet. Ver [`solana/`](solana/README.md).
-- **CI:** GitHub Actions compila y prueba el contrato, el backend y el prototipo de Solana en cada pull request. Hay workflows manuales para desplegar en Sepolia y firmar órdenes de prueba.
+- **CI:** GitHub Actions compila y prueba el contrato, el backend y el prototipo de Solana en cada pull request. Hay workflows manuales para desplegar en Sepolia, firmar órdenes de prueba y correr la demo con tarjeta.
 
 ## Empezar
 
@@ -59,10 +89,15 @@ Guía completa en [docs/guia-de-inicio.md](docs/guia-de-inicio.md).
 - [Guía de inicio](docs/guia-de-inicio.md): instalación, variables de entorno y problemas frecuentes.
 - [Arquitectura](docs/arquitectura.md): flujo del dinero, módulos, API, estados y decisiones de diseño.
 - [Contrato](docs/contrato.md): roles, garantías, tests, despliegue y compra de prueba.
+- [Demo de pago con tarjeta](docs/demo-tarjeta.md): cómo ejecutarla y qué no cubre.
+- [Pruebas en Arbitrum Sepolia](docs/pruebas-sepolia.md): registro de las compras hechas en la testnet.
+- [Revisión de seguridad](docs/revision-seguridad.md): hallazgos y pendientes de la revisión interna.
 
 ## Seguridad
 
-El contrato no ha sido auditado. Si encuentras una vulnerabilidad, **no la publiques en un issue**: repórtala en privado desde la pestaña *Security → Report a vulnerability* del repositorio.
+El contrato no ha sido auditado. La [revisión interna](docs/revision-seguridad.md), hecha con ayuda de IA, no sustituye una auditoría externa.
+
+Si encuentras una vulnerabilidad, **no la publiques en un issue**: repórtala en privado desde la pestaña *Security → Report a vulnerability* del repositorio.
 
 ## Licencia
 

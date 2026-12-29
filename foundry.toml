@@ -17,5 +17,8 @@ remappings = [
 [fuzz]
 runs = 1_000
 
+[invariant]
+runs = 100
+
 [fmt]
 line_length = 120

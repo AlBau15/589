@@ -1,4 +1,4 @@
--- Esquema v2.3 (Arbitrum + Juno + Bridge Ruta B completa + órdenes firmadas EIP-712 + revisión manual de envíos). Montos en unidades mínimas (6 decimales).
+-- Esquema v2.4 (Arbitrum + Juno + Bridge Ruta B completa + órdenes firmadas EIP-712 + revisión manual de envíos y pagos). Montos en unidades mínimas (6 decimales).
 
 CREATE TABLE usuarios_perfil (
   user_id                   TEXT PRIMARY KEY,                -- userId de Privy
@@ -33,9 +33,10 @@ CREATE TABLE ordenes (
   comprador      TEXT NOT NULL,
   creador        TEXT NOT NULL,
   estado         TEXT NOT NULL DEFAULT 'creada'
-                 CHECK (estado IN ('creada', 'pagada', 'cancelada')),
+                 CHECK (estado IN ('creada', 'pagada', 'cancelada', 'revision_manual')),
   tx_hash        TEXT,
   expira_en      TIMESTAMPTZ NOT NULL,                       -- caducidad firmada en la orden (EIP-712)
+  bloque_creacion BIGINT NOT NULL,                           -- desde aquí se busca su pago en la cadena
   creado_en      TIMESTAMPTZ NOT NULL DEFAULT now(),
   actualizado_en TIMESTAMPTZ NOT NULL DEFAULT now()
 );

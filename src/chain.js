@@ -102,14 +102,46 @@ export async function transaccionExitosa(hash) {
   return recibo.status === 'success';
 }
 
+export const bloqueActual = () => publicClient.getBlockNumber({ cacheTime: 0 });
+
+// Estado de la orden y hora de la cadena, leídos en el mismo bloque
 export async function estadoOrden(orderId) {
+  const bloque = await publicClient.getBlock();
   const estado = await publicClient.readContract({
     address: CONTRATO,
     abi: abiPagos,
     functionName: 'estados',
     args: [aBytes16(orderId)],
+    blockNumber: bloque.number,
   });
-  return { pagada: estado === ESTADO.PAGADA, cancelada: estado === ESTADO.CANCELADA };
+  return { pagada: estado === ESTADO.PAGADA, cancelada: estado === ESTADO.CANCELADA, hora: bloque.timestamp };
+}
+
+const aCompra = ({ args, transactionHash }) => ({
+  orderId: args.orderId.slice(2),
+  txHash: transactionHash,
+  monto: args.montoTotal,
+  comprador: args.comprador,
+  creador: args.creador,
+});
+
+// Busca el pago de una orden desde el bloque en que se creó, por tramos porque los nodos limitan el rango.
+const TRAMO_BLOQUES = BigInt(process.env.LOGS_TRAMO_BLOQUES ?? 5_000);
+export async function buscarCompra(orderId, desdeBloque) {
+  const ultimo = await bloqueActual();
+  for (let desde = desdeBloque; desde <= ultimo; desde += TRAMO_BLOQUES) {
+    const fin = desde + TRAMO_BLOQUES - 1n;
+    const [evento] = await publicClient.getContractEvents({
+      address: CONTRATO,
+      abi: abiPagos,
+      eventName: 'CompraConfirmada',
+      args: { orderId: aBytes16(orderId) },
+      fromBlock: desde,
+      toBlock: fin < ultimo ? fin : ultimo,
+    });
+    if (evento) return aCompra(evento);
+  }
+  return null;
 }
 
 // Llamadas que el cliente envía en un solo UserOperation: approve del monto exacto + pago de la orden firmada
@@ -133,7 +165,7 @@ export function vigilarCompras(alPagar) {
     eventName: 'CompraConfirmada',
     onLogs: async (logs) => {
       for (const log of logs) {
-        await alPagar({ orderId: log.args.orderId.slice(2), txHash: log.transactionHash }).catch(console.error);
+        await alPagar(aCompra(log)).catch(console.error);
       }
     },
     onError: console.error,

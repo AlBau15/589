@@ -86,10 +86,24 @@ export async function obtenerItem(itemId) {
 
 export const guardarOrden = (o) =>
   q(
-    `INSERT INTO ordenes (order_id, user_id, item_id, monto, comprador, creador, expira_en)
-     VALUES ($1, $2, $3, $4, $5, $6, to_timestamp($7))`,
-    [o.orderId, o.userId, o.itemId, o.monto.toString(), o.comprador, o.creador, o.expiraEn.toString()]
+    `INSERT INTO ordenes (order_id, user_id, item_id, monto, comprador, creador, expira_en, bloque_creacion)
+     VALUES ($1, $2, $3, $4, $5, $6, to_timestamp($7), $8)`,
+    [
+      o.orderId,
+      o.userId,
+      o.itemId,
+      o.monto.toString(),
+      o.comprador,
+      o.creador,
+      o.expiraEn.toString(),
+      o.bloqueCreacion.toString(),
+    ]
   );
+
+export async function obtenerOrden(orderId) {
+  const { rows } = await q('SELECT monto, comprador, creador FROM ordenes WHERE order_id = $1', [orderId]);
+  return rows[0] && { monto: BigInt(rows[0].monto), comprador: rows[0].comprador, creador: rows[0].creador };
+}
 
 export async function obtenerOrdenDeUsuario(orderId, userId) {
   if (typeof orderId !== 'string' || !/^[0-9a-f]{32}$/.test(orderId)) return null;
@@ -97,14 +111,17 @@ export async function obtenerOrdenDeUsuario(orderId, userId) {
   return rows[0] && { orderId: rows[0].order_id, estado: rows[0].estado, txHash: rows[0].tx_hash };
 }
 
-export async function marcarOrdenPagada(orderId, txHash) {
+// También desde 'cancelada': si el contrato la cobró, el pago manda sobre lo que diga la base de datos.
+async function cerrarOrden(orderId, txHash, estado) {
   const { rowCount } = await q(
-    `UPDATE ordenes SET estado = 'pagada', tx_hash = $2, actualizado_en = now()
-     WHERE order_id = $1 AND estado = 'creada'`,
-    [orderId, txHash]
+    `UPDATE ordenes SET estado = $3, tx_hash = $2, actualizado_en = now()
+     WHERE order_id = $1 AND estado IN ('creada', 'cancelada')`,
+    [orderId, txHash, estado]
   );
   return rowCount === 1;
 }
+export const marcarOrdenPagada = (orderId, txHash) => cerrarOrden(orderId, txHash, 'pagada');
+export const marcarOrdenEnRevision = (orderId, txHash) => cerrarOrden(orderId, txHash, 'revision_manual');
 
 export const marcarOrdenCancelada = (orderId) =>
   q(
@@ -115,12 +132,16 @@ export const marcarOrdenCancelada = (orderId) =>
 
 export async function ordenesPendientesAntiguas(segundos = 60) {
   const { rows } = await q(
-    `SELECT order_id, expira_en FROM ordenes
+    `SELECT order_id, expira_en, bloque_creacion FROM ordenes
      WHERE estado = 'creada' AND creado_en < now() - make_interval(secs => $1)
      ORDER BY creado_en LIMIT 100`,
     [segundos]
   );
-  return rows.map((r) => ({ orderId: r.order_id, expiraEn: r.expira_en }));
+  return rows.map((r) => ({
+    orderId: r.order_id,
+    expiraEn: r.expira_en,
+    bloqueCreacion: BigInt(r.bloque_creacion),
+  }));
 }
 
 // ───────────── Eventos de Juno ─────────────

@@ -8,12 +8,12 @@
 
 ## Resultado
 
-**No se encontró ninguna forma de robar dinero ni de cobrar dos veces en el contrato.** Hay un hallazgo de gravedad media y uno bajo en el backend, y tres bajos en el contrato o su operación.
+**No se encontró ninguna forma de robar dinero ni de cobrar dos veces en el contrato.** Hubo un hallazgo de gravedad media y uno bajo en el backend, ya corregidos, y hay tres bajos en el contrato o su operación.
 
 | # | Hallazgo | Dónde | Gravedad | Estado |
 |---|----------|-------|----------|--------|
-| 1 | El backend no compara el monto pagado con el de la orden | Backend | Media | Pendiente |
-| 2 | Una orden cancelada por error en la base de datos no se corrige si se pagó | Backend | Baja | Pendiente |
+| 1 | El backend no compara el monto pagado con el de la orden | Backend | Media | Corregido |
+| 2 | Una orden cancelada por error en la base de datos no se corrige si se pagó | Backend | Baja | Corregido |
 | 3 | Una sola wallet concentra la administración | Operación | Baja en testnet, alta en producción | Pendiente |
 | 4 | Si MXNB bloquea la tesorería, se detienen todos los pagos | Contrato | Baja | Aceptable; documentado |
 | 5 | Se acepta al propio contrato como creador o tesorería | Contrato | Baja | Pendiente |
@@ -28,11 +28,15 @@
 
 **Propuesta:** comparar `montoTotal`, `comprador` y `creador` de `CompraConfirmada` con la base de datos, y dejar en revisión manual lo que no coincida. La reconciliación tendría que buscar ese evento en lugar de fiarse solo del estado.
 
+**Corrección:** `src/ordenes.js` compara los tres datos tanto al recibir el evento como en la reconciliación.
+
 ### 2. Una orden cancelada por error no se corrige (baja)
 
 La reconciliación cancela en la base de datos una orden caducada que el nodo todavía muestra como pendiente. Si el nodo iba más de 60 segundos atrasado y la orden sí se pagó, el aviso que llega después se ignora, porque `marcarOrdenPagada` solo actualiza órdenes en estado `creada`. El cliente habría pagado y su compra aparecería cancelada.
 
 **Propuesta:** permitir el cambio de `cancelada` a `pagada`. El contrato es la fuente de verdad.
+
+**Corrección:** se permite ese cambio y, además, la caducidad se decide con la hora del mismo bloque en que se lee el estado, así que un nodo atrasado ya no cancela órdenes pagadas.
 
 ### 3. Una sola wallet concentra la administración (baja en testnet, alta en producción)
 
@@ -103,7 +107,7 @@ Las 35 pruebas anteriores también pasan y cubren el 100 % de las líneas y rama
 
 ## Antes de usar dinero real
 
-- [ ] Corregir los hallazgos 1 y 2
+- [x] Corregir los hallazgos 1 y 2
 - [ ] Verificar el código del contrato en el explorador
 - [ ] Poner la administración en un multisig y separar las wallets
 - [ ] Definir la política de reembolsos

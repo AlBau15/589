@@ -10,6 +10,7 @@ Bienvenido a la documentación del proyecto **589**.
 | [Arquitectura](arquitectura.md) | Visión general de la estructura y los componentes del proyecto. |
 | [Prototipo en Solana](../solana/README.md) | El pago atómico como programa de Solana (Anchor): diferencias con Arbitrum, tests y demo en devnet. |
 | [Contrato](contrato.md) | Roles, ciclo de una orden, garantías, tests y despliegue de `PagoAtomicoMXNB`. |
+| [Demo de pago con tarjeta](demo-tarjeta.md) | Cobro con tarjeta de prueba (Stripe) que el contrato reparte en la testnet. |
 | [Pruebas en Arbitrum Sepolia](pruebas-sepolia.md) | Registro de las compras de prueba hechas con el contrato desplegado. |
 
 ## Cómo contribuir a la documentación

@@ -2,6 +2,35 @@
 
 Registro de las pruebas hechas con el contrato desplegado en la testnet. No sustituyen una auditoría.
 
+## 29 de diciembre de 2026: pago con tarjeta de prueba de 100 MXN
+
+Un cobro pagado en Stripe con una tarjeta de prueba terminó repartido por el contrato, sin que el cliente usara una wallet. Se hizo con la [demo de pago con tarjeta](demo-tarjeta.md).
+
+| Dato | Valor |
+|------|-------|
+| Ejecución | [Demo de pago con tarjeta #2](https://github.com/AlBau15/589/actions/runs/52600580519) |
+| Transacción de pago | [`0x29171fc4…49b0064f`](https://arbitrum-sepolia.blockscout.com/tx/0x29171fc4091dbe30cd764630cf6758e52fa2baa032990aef80d8a59749b0064f?tab=logs) |
+| Permiso (`approve`) | [`0x7a6f7253…8c1e1f8c`](https://arbitrum-sepolia.blockscout.com/tx/0x7a6f7253f32146c9ef008e8f4bf8ac9688b783ebaa2f8fda31bd7afc8c1e1f8c) |
+| Bloque | 342263701 |
+| Comprador y operador | `0x70C55cB14C4a65c644e1629eF352C65cdf74bA66` (wallet de la plataforma) |
+| Creador | `0xc92C88D24B2ad8CAc1f0DeFf7bf56BEA9A73ba93` |
+| Tesorería | `0x6F1A626e3DC0498E290Df112dd74eb6f7018cEE2` |
+| `orderId` | `0xcac5dc2fc7df83bfcaf89e6ac862efd7` |
+| Gas del pago | 0.00000219 ETH de testnet |
+
+| Comprobación | Esperado | Obtenido |
+|--------------|----------|----------|
+| Cobro en Stripe (modo de prueba) | $100.00 MXN | Pagado |
+| Pago al creador | 95 MXNB | 95 MXNB (su saldo pasó de 95 a 190) |
+| Comisión a la tesorería | 5 MXNB | 5 MXNB |
+| Evento del contrato | `CompraConfirmada` | Emitido |
+
+A diferencia de la prueba del 28 de diciembre, la tesorería y el comprador eran wallets distintas, así que la comisión llegó a otra cuenta.
+
+**Primer intento fallido:** la [ejecución #1](https://github.com/AlBau15/589/actions/runs/52599552099) se detuvo antes de crear el cobro porque Stripe retiró el parámetro `payment_method_types`. Se corrigió en el [PR #17](https://github.com/AlBau15/589/pull/17).
+
+**Límites:** Stripe no entregó dinero; los MXNB salieron del fondo de prueba de la plataforma. No se probaron devoluciones, contracargos, tarjetas rechazadas ni repetir el reparto de un cobro ya repartido.
+
 ## 28 de diciembre de 2026: compra completa de 100 MXNB
 
 El contrato aceptó una orden firmada por el operador, repartió el pago en una sola transacción y la dejó marcada como pagada.
@@ -40,7 +69,7 @@ El contrato aceptó una orden firmada por el operador, repartió el pago en una 
 
 ### Límites de esta prueba
 
-- **La tesorería era la wallet del comprador**, así que la comisión volvió a la misma cuenta. Falta repetirla con una tesorería separada.
+- **La tesorería era la wallet del comprador**, así que la comisión volvió a la misma cuenta. La prueba del 29 de diciembre ya usó wallets distintas.
 - **El motivo del segundo rechazo no quedó a la vista.** Remix mostró `missing revert data` en lugar de `OrdenNoPagable`. El permiso de MXNB también estaba agotado, pero el contrato comprueba el estado de la orden antes de mover tokens, y ese estado ya era `1`. El error exacto lo cubre el test `test_PagarOrden_NoSePuedePagarDosVeces`.
 - **No participó el backend** más allá de la firma: no se probaron la smart wallet, el paymaster ni el registro automático de la compra.
 

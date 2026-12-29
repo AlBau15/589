@@ -27,6 +27,9 @@ test('crea el cobro en pesos con el creador en los metadatos', async () => {
   assert.equal(cuerpo.get('line_items[0][price_data][currency]'), 'mxn');
   assert.equal(cuerpo.get('line_items[0][price_data][unit_amount]'), '10000');
   assert.equal(cuerpo.get('metadata[creador]'), '0xabc');
+  // Stripe rechaza payment_method_types al crear cobros desde la versión 2026-09-30.endive.
+  assert.equal(cuerpo.get('allowed_payment_method_types[0]'), 'card');
+  assert.ok(![...cuerpo.keys()].some((k) => k.startsWith('payment_method_types')));
 });
 
 test('espera hasta que el cobro esté pagado y tolera fallos pasajeros', async () => {

@@ -35,11 +35,12 @@ Los usuarios se autentican con **Privy** y reciben una smart wallet (ERC-4337) e
 │   └── contracts/            # Tests del contrato (Foundry)
 ├── foundry.toml              # Configuración de Foundry
 ├── db/
-│   ├── schema.sql            # Esquema PostgreSQL (v2.2)
+│   ├── schema.sql            # Esquema PostgreSQL (v2.4)
 │   └── migraciones/          # Cambios para bases de datos existentes
 ├── docs/                     # Esta documentación
 └── src/
     ├── servidor.js           # Punto de entrada: Express, órdenes, arranque de trabajadores
+    ├── ordenes.js            # Confirmación de pagos y reconciliación con el contrato
     ├── onboarding.js         # Alta: smart wallet, CLABE y registro de wallet en Juno
     ├── salidas.js            # Rutas A y B y sus trabajadores
     ├── webhooks.js           # Webhooks de Juno (verificados con su API) y Bridge (firma)
@@ -126,9 +127,11 @@ Se arrancan en `servidor.js` salvo que `EJECUTAR_TRABAJADORES=0`:
 | `retiros-mx` | 10 s | Pide a Juno la redención SPEI de los retiros `en_juno`. |
 | `salidas-us` | 15 s | Envía el USDC convertido a la liquidation address de Bridge. |
 | `retiros-bitso` | 30 s | En modo `bitso_api`, consulta en Bitso el tx hash de cada envío y lo guarda para que el webhook de Bridge pueda cerrar el lote. Si Bitso reporta el retiro como fallido, marca el lote `fallido` para revisión manual. |
-| `reconciliar-ordenes` | 30 s | Consulta en cadena las órdenes `creada` de hace más de 60 s: las marca como pagadas, o como canceladas si se cancelaron o caducaron. |
+| `reconciliar-ordenes` | 30 s | Consulta en cadena las órdenes `creada` de hace más de 60 s: las marca como pagadas, o como canceladas si se cancelaron o caducaron según la hora de la cadena. |
 
 Además, `vigilarCompras` escucha `CompraConfirmada` para marcar órdenes pagadas al instante.
+
+En ambos casos, `ordenes.js` compara el monto, el comprador y el creador del evento con la orden guardada. Si algo no coincide, la orden pasa a `revision_manual` y se registra `REVISIÓN MANUAL` en el log: **no entregues el artículo**, revisa la transacción y sospecha de la clave del operador (se invalida con `setOperador`). Una orden `cancelada` pasa a `pagada` si el contrato la cobró.
 
 ## Contrato `PagoAtomicoMXNB`
 

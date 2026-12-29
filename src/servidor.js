@@ -6,6 +6,7 @@ import { getAddress } from 'viem';
 import * as chain from './chain.js';
 import * as db from './db.js';
 import { rutasOnboarding } from './onboarding.js';
+import { alPagarOrden, reconciliarOrdenes } from './ordenes.js';
 import {
   procesarDepositos,
   procesarRetirosMx,
@@ -71,7 +72,10 @@ app.post(
 
     const orderId = crypto.randomBytes(16).toString('hex');
     const expiraEn = BigInt(Math.floor(Date.now() / 1000)) + VIGENCIA_ORDEN_SEGUNDOS;
-    await db.guardarOrden({ orderId, userId: req.userId, itemId, monto: item.monto, comprador, creador, expiraEn });
+    const bloqueCreacion = await chain.bloqueActual();
+    await db.guardarOrden({
+      orderId, userId: req.userId, itemId, monto: item.monto, comprador, creador, expiraEn, bloqueCreacion,
+    });
 
     // Firma EIP-712 fuera de la cadena: no hay transacción del operador ni gas por orden.
     let pago;
@@ -101,30 +105,6 @@ app.get(
     return res.json({ exito: true, estado: orden.estado, txHash: orden.txHash });
   })
 );
-
-// ───────────── Confirmación de pagos ─────────────
-
-async function alPagarOrden({ orderId, txHash }) {
-  const primera = await db.marcarOrdenPagada(orderId, txHash);
-  if (primera) {
-    console.log(`Orden pagada: ${orderId} (${txHash})`);
-  }
-}
-
-// Margen sobre expiraEn antes de dar una orden por caducada, por si el reloj local va adelantado
-// respecto al de la cadena o queda un bloque en camino.
-const MARGEN_CADUCIDAD_MS = 60_000;
-
-async function reconciliarOrdenes() {
-  for (const { orderId, expiraEn } of await db.ordenesPendientesAntiguas(60)) {
-    const estado = await chain.estadoOrden(orderId);
-    if (estado.pagada) await alPagarOrden({ orderId, txHash: null });
-    // Una orden caducada ya no se puede pagar en el contrato, así que se da por cancelada.
-    else if (estado.cancelada || Date.now() > expiraEn.getTime() + MARGEN_CADUCIDAD_MS) {
-      await db.marcarOrdenCancelada(orderId);
-    }
-  }
-}
 
 // ───────────── Arranque ─────────────
 

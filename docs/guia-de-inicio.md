@@ -60,6 +60,7 @@ Esta guía explica cómo poner en marcha el orquestador de **589**.
 | `CONTRATO_PAGOS` | Dirección del contrato `PagoAtomicoMXNB` desplegado. |
 | `OPERADOR_PRIVATE_KEY` | Clave del operador que firma las órdenes (EIP-712). Solo firma: no envía transacciones ni necesita ETH. |
 | `ORDEN_VIGENCIA_SEGUNDOS` | Tiempo para pagar una orden antes de que caduque en el contrato (por defecto `900`). |
+| `LOGS_TRAMO_BLOQUES` | Opcional: bloques por consulta al buscar el evento de un pago (por defecto `5000`). Bájalo si tu proveedor de RPC limita el rango. |
 | `MXNB_ADDRESS`, `USDC_ADDRESS` | Opcionales: sobrescriben las direcciones de los tokens. |
 | `JUNO_BASE_URL`, `JUNO_ENTORNO` | Host de Juno y entorno (`stage` / `production`) para la lista de IPs de webhooks. |
 | `JUNO_API_KEY`, `JUNO_API_SECRET` | Credenciales HMAC de Juno/Bitso. La API key necesita el permiso *View account information* para verificar los webhooks. |

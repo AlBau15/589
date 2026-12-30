@@ -68,7 +68,7 @@ El mínimo de 15 días evita que un comprador reporte el último día y recupere
 
 ## Lo que todavía no hace
 
-- No está conectado al backend, a SPEI ni al rastreo de paqueterías.
+- Solo se puede probar con la demo: no está conectado al backend, a SPEI ni al rastreo de paqueterías.
 - No reparte una disputa en partes: gana uno u otro.
 - No cubre contracargos de tarjeta: si el pago entró con tarjeta y el banco lo revierte después de pagar al vendedor, la pérdida es de la plataforma.
 - No contempla quién paga el envío de regreso.
@@ -78,6 +78,21 @@ El mínimo de 15 días evita que un comprador reporte el último día y recupere
 29 tests: el recorrido completo, cada plazo un segundo antes y al cumplirse, permisos por rol, reentrada, token con lista negra o que llega incompleto, y un vector de firma compartido con [`src/firmas-compra.js`](../src/firmas-compra.js). Cubren todas las líneas y ramas del contrato.
 
 Una prueba de invariantes ejecuta 50,000 acciones aleatorias de todos los roles y comprueba que el saldo sea siempre igual a lo que se debe, que cada compra salga una sola vez y que nada salga antes de su plazo. También se introdujeron 17 errores a propósito y las pruebas detectaron todos. Es una revisión interna hecha con ayuda de IA, no una auditoría.
+
+## Probar una compra
+
+El contrato está desplegado en Arbitrum Sepolia: [`0x2586E8AACf6eFAEA23cDf1667E13A4D1bdBf1A76`](https://arbitrum-sepolia.blockscout.com/address/0x2586E8AACf6eFAEA23cDf1667E13A4D1bdBf1A76).
+
+**Actions → Demo de compra segura (Arbitrum Sepolia) → Run workflow** y elige una historia:
+
+| Historia | Qué pasa |
+|---|---|
+| Usado: le gustó | El comprador aparta el pago, revisa el producto y confirma. El vendedor cobra en el momento |
+| Usado: no le gustó | El comprador no confirma. A los 3 minutos, el dinero regresa completo |
+| Nuevo con garantía | Se registran el envío y la entrega, y el dinero sigue apartado 3 días |
+| Terminar una compra pendiente | Con el número de compra, paga o reembolsa si el plazo ya venció |
+
+El resumen de la ejecución enlaza cada transacción. La wallet de la plataforma hace de comprador y de operador, así que necesita MXNB y ETH de prueba. La comisión queda en el contrato hasta que alguien llame a `retirarComisiones`.
 
 ## Desplegar en la red de pruebas
 

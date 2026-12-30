@@ -19,7 +19,7 @@ Orquestador de pagos en **MXNB** (peso mexicano digital) sobre **Arbitrum**. Un 
 | Pago con tarjeta de prueba (Stripe) | Funciona en testnet |
 | Revisión de seguridad interna | Hecha; quedan puntos pendientes |
 | Backend con Privy, Juno y Bridge | Programado y con tests; falta probarlo con los servicios reales |
-| Pago apartado hasta la entrega ([`CompraSeguraMXNB`](docs/compra-segura.md)) | Contrato y tests listos; falta desplegarlo en testnet y conectarlo al backend |
+| Pago apartado hasta la entrega ([`CompraSeguraMXNB`](docs/compra-segura.md)) | Desplegado en testnet, con una demo de tres historias; falta conectarlo al backend |
 | Contracargos de tarjeta | Sin resolver |
 | Auditoría externa | Pendiente |
 

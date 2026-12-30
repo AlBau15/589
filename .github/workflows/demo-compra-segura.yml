@@ -1,0 +1,87 @@
+name: Demo de compra segura (Arbitrum Sepolia)
+
+# Se lanza a mano. Hace una compra de prueba con el pago apartado en CompraSeguraMXNB. No usa dinero real.
+# La wallet de la plataforma hace de comprador y de operador; necesita MXNB y ETH de Arbitrum Sepolia.
+#
+# Usa del environment "arbitrum-sepolia":
+#   OPERADOR_PRIVATE_KEY      clave del operador del contrato (si no existe, usa DEPLOYER_PRIVATE_KEY)
+#   ARBITRUM_SEPOLIA_RPC_URL  URL de RPC de Arbitrum Sepolia
+
+on:
+  workflow_dispatch:
+    inputs:
+      historia:
+        description: Qué historia quieres ver
+        type: choice
+        options:
+          - "Usado: le gustó"
+          - "Usado: no le gustó"
+          - "Nuevo con garantía"
+          - "Terminar una compra pendiente"
+        required: true
+        default: "Usado: le gustó"
+      vendedor:
+        description: Wallet del vendedor (0x...)
+        required: true
+        default: "0xc92C88D24B2ad8CAc1f0DeFf7bf56BEA9A73ba93"
+      monto:
+        description: Monto en pesos de prueba (de 10 a 10000)
+        required: true
+        default: "100"
+      compra:
+        description: Solo para terminar una compra pendiente - su número (0x...)
+        required: false
+      contrato:
+        description: Dirección del contrato CompraSeguraMXNB
+        required: true
+        default: "0x2586E8AACf6eFAEA23cDf1667E13A4D1bdBf1A76"
+
+permissions:
+  contents: read
+
+# Una compra a la vez, también frente a la demo con tarjeta: todas usan la misma wallet
+concurrency:
+  group: demo-tarjeta
+
+jobs:
+  comprar:
+    name: Compra segura
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: arbitrum-sepolia
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Hacer la compra
+        env:
+          OPERADOR_PRIVATE_KEY: ${{ secrets.OPERADOR_PRIVATE_KEY || secrets.DEPLOYER_PRIVATE_KEY }}
+          ARBITRUM_RPC_URL: ${{ secrets.ARBITRUM_SEPOLIA_RPC_URL }}
+          HISTORIA: ${{ inputs.historia }}
+          CONTRATO: ${{ inputs.contrato }}
+          VENDEDOR: ${{ inputs.vendedor }}
+          MONTO: ${{ inputs.monto }}
+          COMPRA: ${{ inputs.compra }}
+        run: |
+          set -euo pipefail
+          case "$HISTORIA" in
+            "Usado: le gustó") accion=gusto ;;
+            "Usado: no le gustó") accion=no-gusto ;;
+            "Nuevo con garantía") accion=garantia ;;
+            *)
+              if [[ -z "$COMPRA" ]]; then
+                echo "::error::Para terminar una compra pendiente, pega su número en el campo compra"
+                exit 1
+              fi
+              node scripts/demo-compra-segura.mjs terminar "$CONTRATO" "$COMPRA"
+              exit 0
+              ;;
+          esac
+          node scripts/demo-compra-segura.mjs "$accion" "$CONTRATO" "$VENDEDOR" "$MONTO"

@@ -100,7 +100,6 @@ El workflow [`Desplegar en Arbitrum Sepolia`](../.github/workflows/desplegar-sep
    |--------|-------|
    | `DEPLOYER_PRIVATE_KEY` | Clave privada de la wallet del paso 1 (64 caracteres hexadecimales, con o sin `0x`). |
    | `ARBITRUM_SEPOLIA_RPC_URL` | URL de RPC de Arbitrum Sepolia, **completa y empezando por `https://`** (p. ej. `https://arb-sepolia.g.alchemy.com/v2/<tu-clave>` o la pública `https://sepolia-rollup.arbitrum.io/rpc`). Sin comillas. |
-   | `ETHERSCAN_API_KEY` | Opcional: clave de [Etherscan](https://etherscan.io/apis) para verificar el código en Arbiscan. |
 
 4. Opcional: en el environment, activa **Required reviewers** para que cada despliegue necesite tu aprobación.
 
@@ -109,8 +108,8 @@ Antes de desplegar, el workflow comprueba que la RPC responde y es Arbitrum Sepo
 ### Lanzarlo
 
 1. **Actions → Desplegar en Arbitrum Sepolia → Run workflow** (rama `main`).
-2. Deja **PagoAtomicoMXNB** en *Contrato*. Rellena tesorería, operador (la dirección de `OPERADOR_PRIVATE_KEY` del backend), owner y comisión.
-3. Al terminar, el resumen del job muestra la dirección del contrato con enlaces a Blockscout. El registro del despliegue queda como artefacto `despliegue-arbitrum-sepolia`.
+2. Elige **PagoAtomicoMXNB** en *Contrato* y deja vacío el árbitro. Rellena tesorería, operador (la dirección de `OPERADOR_PRIVATE_KEY` del backend), owner y comisión.
+3. Al terminar, el resumen del job muestra la dirección del contrato con enlaces a Blockscout. Después de desplegar, el workflow intenta publicar el código en Blockscout; si no puede, el despliegue sigue siendo válido. El registro del despliegue queda como artefacto `despliegue-arbitrum-sepolia`.
 4. En el backend, pon `ARBITRUM_TESTNET=1` y `CONTRATO_PAGOS=<dirección>`.
 
 Para mainnet, despliega a mano con el owner en un multisig y después de la auditoría.

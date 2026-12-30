@@ -19,7 +19,8 @@ Orquestador de pagos en **MXNB** (peso mexicano digital) sobre **Arbitrum**. Un 
 | Pago con tarjeta de prueba (Stripe) | Funciona en testnet |
 | Revisión de seguridad interna | Hecha; quedan puntos pendientes |
 | Backend con Privy, Juno y Bridge | Programado y con tests; falta probarlo con los servicios reales |
-| Reembolsos y contracargos | Sin resolver: los pagos del contrato son definitivos |
+| Pago apartado hasta la entrega ([`CompraSeguraMXNB`](docs/compra-segura.md)) | Contrato y tests listos; falta desplegarlo en testnet y conectarlo al backend |
+| Contracargos de tarjeta | Sin resolver |
 | Auditoría externa | Pendiente |
 
 Las transacciones están en [Pruebas en Arbitrum Sepolia](docs/pruebas-sepolia.md).
@@ -66,7 +67,7 @@ Para hacer una compra de prueba sin tarjeta, consulta [Probar una compra en test
 
 ## Tecnología
 
-- **Contrato:** Solidity 0.8.24, OpenZeppelin v5, Foundry. 43 tests, incluidos fuzzing, invariantes, simulaciones de ataque y un vector de firma compartido con el backend.
+- **Contrato:** Solidity 0.8.24, OpenZeppelin v5, Foundry. 72 tests entre los dos contratos, incluidos fuzzing, invariantes, simulaciones de ataque y un vector de firma compartido con el backend.
 - **Backend:** Node.js 22 + Express, viem, PostgreSQL. Tests con `node --test`.
 - **Integraciones:** Privy (autenticación y smart wallets), Juno / Bitso (SPEI, MXNB, USDC), Bridge (USD por ACH). Stripe, en modo de prueba, solo para la demo con tarjeta.
 - **Prototipo en Solana:** el mismo pago atómico como programa de Rust con Anchor, con tests en LiteSVM y una demo en devnet. Ver [`solana/`](solana/README.md).
@@ -89,6 +90,7 @@ Guía completa en [docs/guia-de-inicio.md](docs/guia-de-inicio.md).
 - [Guía de inicio](docs/guia-de-inicio.md): instalación, variables de entorno y problemas frecuentes.
 - [Arquitectura](docs/arquitectura.md): flujo del dinero, módulos, API, estados y decisiones de diseño.
 - [Contrato](docs/contrato.md): roles, garantías, tests, despliegue y compra de prueba.
+- [Compra segura](docs/compra-segura.md): contrato que aparta el pago hasta la entrega.
 - [Demo de pago con tarjeta](docs/demo-tarjeta.md): cómo ejecutarla y qué no cubre.
 - [Pruebas en Arbitrum Sepolia](docs/pruebas-sepolia.md): registro de las compras hechas en la testnet.
 - [Revisión de seguridad](docs/revision-seguridad.md): hallazgos y pendientes de la revisión interna.

@@ -1,5 +1,5 @@
 // Demostración de compras con el pago apartado en CompraSeguraMXNB (Arbitrum Sepolia).
-//   node scripts/demo-compra-segura.mjs <gusto|no-gusto|garantia> <contrato> <vendedor> <montoMXN>
+//   node scripts/demo-compra-segura.mjs <gusto|no-gusto|revision> <contrato> <vendedor> <montoMXN>
 //   node scripts/demo-compra-segura.mjs terminar <contrato> <compraId>
 // Variables: OPERADOR_PRIVATE_KEY y, opcionales, ARBITRUM_RPC_URL y SEGUNDOS_PLAZO (historia "no-gusto").
 import { appendFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ const fecha = (s) =>
 const TITULOS = {
   gusto: 'Usado en persona: le gustó',
   'no-gusto': 'Usado en persona: no le gustó',
-  garantia: 'Nuevo con garantía',
+  revision: 'Nuevo con plazo de revisión',
 };
 
 function contarFinal(r) {
@@ -34,7 +34,7 @@ function contarFinal(r) {
 
 async function principal([historia, contratoArg, ...resto]) {
   if (!(historia in TITULOS || historia === 'terminar') || !contratoArg || !resto[0]) {
-    throw new Error('Uso: demo-compra-segura.mjs <gusto|no-gusto|garantia> <contrato> <vendedor> <monto> | terminar <contrato> <compraId>');
+    throw new Error('Uso: demo-compra-segura.mjs <gusto|no-gusto|revision> <contrato> <vendedor> <monto> | terminar <contrato> <compraId>');
   }
   const clave = (process.env.OPERADOR_PRIVATE_KEY ?? '').replace(/[\s"']/g, '').replace(/^0x/, '');
   if (!/^[0-9a-fA-F]{64}$/.test(clave)) throw new Error('OPERADOR_PRIVATE_KEY falta o no tiene 64 caracteres hexadecimales');
@@ -75,7 +75,7 @@ async function principal([historia, contratoArg, ...resto]) {
   } else {
     const { hashEnvio, hashEntrega } = await demo.entregar(compra.compraId);
     informar(`| Se registró el envío | ${tx(hashEnvio)} |`);
-    informar(`| Se registró la entrega y empezó la garantía | ${tx(hashEntrega)} |`);
+    informar(`| Se registró la entrega y empezó el plazo de revisión | ${tx(hashEntrega)} |`);
     const { limite } = await demo.leerCompra(compra.compraId);
     informar(`\nEl dinero sigue apartado. El vendedor puede cobrar desde el **${fecha(limite)}**, hora del centro de México.\n`);
     informar('Ese día, lanza de nuevo este workflow con la historia **Terminar una compra pendiente** y este número de compra:\n');

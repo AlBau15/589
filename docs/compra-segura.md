@@ -48,6 +48,8 @@ El contrato no actúa solo cuando vence un plazo: alguien tiene que llamar a `li
 | Total | 45 días desde el pago | Fijo en el contrato |
 | Disputa | Hasta el plazo total, con un mínimo de 15 días desde el reporte | Fijo en el contrato |
 
+Los 3 días son un **plazo de revisión**, no una garantía: sirven para comprobar que llegó lo acordado. La [Ley Federal de Protección al Consumidor](https://mley.mx/LFPC/articulo/77/) fija 90 días como mínimo para lo que se ofrezca con garantía, y este plazo no la sustituye.
+
 El mínimo de 15 días evita que un comprador reporte el último día y recupere el dinero antes de que alguien revise el caso.
 
 ## Garantías
@@ -89,7 +91,7 @@ El contrato está desplegado en Arbitrum Sepolia: [`0x2586E8AACf6eFAEA23cDf1667E
 |---|---|
 | Usado: le gustó | El comprador aparta el pago, revisa el producto y confirma. El vendedor cobra en el momento |
 | Usado: no le gustó | El comprador no confirma. A los 3 minutos, el dinero regresa completo |
-| Nuevo con garantía | Se registran el envío y la entrega, y el dinero sigue apartado 3 días |
+| Nuevo con plazo de revisión | Se registran el envío y la entrega, y el dinero sigue apartado 3 días |
 | Terminar una compra pendiente | Con el número de compra, paga o reembolsa si el plazo ya venció |
 
 El resumen de la ejecución enlaza cada transacción. La wallet de la plataforma hace de comprador y de operador, así que necesita MXNB y ETH de prueba. La comisión queda en el contrato hasta que alguien llame a `retirarComisiones`.

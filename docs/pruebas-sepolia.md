@@ -4,7 +4,7 @@ Registro de las pruebas hechas con los contratos desplegados en la testnet. No s
 
 ## 30 de diciembre de 2026: compras con el pago apartado
 
-Tres compras de 100 MXNB con [`CompraSeguraMXNB`](compra-segura.md), hechas con el workflow *Demo de compra segura*. Las dos de artículos usados terminaron como se esperaba; la tercera sigue en garantía.
+Tres compras de 100 MXNB con [`CompraSeguraMXNB`](compra-segura.md), hechas con el workflow *Demo de compra segura*. Las dos de artículos usados terminaron como se esperaba; la tercera sigue en plazo de revisión.
 
 | Dato | Valor |
 |------|-------|
@@ -17,9 +17,9 @@ Tres compras de 100 MXNB con [`CompraSeguraMXNB`](compra-segura.md), hechas con 
 |----------|-------|-----------|
 | [Usado: le gustó](https://github.com/AlBau15/589/actions/runs/52734291338) | [Apartar](https://arbitrum-sepolia.blockscout.com/tx/0xe525b7d0d708b8acf3bbe5bcf0199eea15c8bfc8a385b9dc46fea0805b3bd514) → [confirmar](https://arbitrum-sepolia.blockscout.com/tx/0xf646427712ff0c280a0dc2d00abb886b82266ca792f302f99a4806dae9df211d) | El vendedor recibió 95 MXNB al confirmar; 5 de comisión quedaron en el contrato |
 | [Usado: no le gustó](https://github.com/AlBau15/589/actions/runs/52734833684) | [Apartar](https://arbitrum-sepolia.blockscout.com/tx/0xe5a3b979b53c5a2a0bf89d44bbbf16f38220ccf7d38d7e931667ab2bcfde9bee) → [reembolso por plazo](https://arbitrum-sepolia.blockscout.com/tx/0xa3b3c0d38d252ffef86a58b8caf31b4aeff02628fb5503909e1b5d3bf490ab16) | El comprador recuperó los 100 MXNB, sin comisión, al vencer los 3 minutos |
-| [Nuevo con garantía](https://github.com/AlBau15/589/actions/runs/52735499839) | [Apartar](https://arbitrum-sepolia.blockscout.com/tx/0x3b9c3b379da8f592a88c4137afad11e227f14f65903221c039075eebe5fd9cfc) → [envío](https://arbitrum-sepolia.blockscout.com/tx/0x7dbd5b7c181136eb8f21f6af74a83b492ebadd2a68990f72950dc22c044b60be) → [entrega](https://arbitrum-sepolia.blockscout.com/tx/0x993075992136d7b75d116d763f7e8165607d82b58e94ab361d46cd467dfcea7d) | **Pendiente.** El vendedor puede cobrar desde el 2 de enero de 2027 a las 4:57 (hora del centro de México). Compra `0x2cb66a4007b107a3effc9bc7995a2614` |
+| [Nuevo con plazo de revisión](https://github.com/AlBau15/589/actions/runs/52735499839) | [Apartar](https://arbitrum-sepolia.blockscout.com/tx/0x3b9c3b379da8f592a88c4137afad11e227f14f65903221c039075eebe5fd9cfc) → [envío](https://arbitrum-sepolia.blockscout.com/tx/0x7dbd5b7c181136eb8f21f6af74a83b492ebadd2a68990f72950dc22c044b60be) → [entrega](https://arbitrum-sepolia.blockscout.com/tx/0x993075992136d7b75d116d763f7e8165607d82b58e94ab361d46cd467dfcea7d) | **Pendiente.** El vendedor puede cobrar desde el 2 de enero de 2027 a las 4:57 (hora del centro de México). Compra `0x2cb66a4007b107a3effc9bc7995a2614` |
 
-Al terminar, el contrato tenía 105 MXNB: los 100 de la compra en garantía y 5 de comisión.
+Al terminar, el contrato tenía 105 MXNB: los 100 de la compra en revisión y 5 de comisión.
 
 **Límites:** la misma wallet hizo de comprador y de operador. No se probaron disputas, devoluciones del vendedor ni el retiro de comisiones. El código no se pudo publicar en Blockscout porque el sitio pidió una verificación contra robots.
 

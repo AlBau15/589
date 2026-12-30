@@ -16,7 +16,7 @@ on:
         options:
           - "Usado: le gustó"
           - "Usado: no le gustó"
-          - "Nuevo con garantía"
+          - "Nuevo con plazo de revisión"
           - "Terminar una compra pendiente"
         required: true
         default: "Usado: le gustó"
@@ -74,7 +74,7 @@ jobs:
           case "$HISTORIA" in
             "Usado: le gustó") accion=gusto ;;
             "Usado: no le gustó") accion=no-gusto ;;
-            "Nuevo con garantía") accion=garantia ;;
+            "Nuevo con plazo de revisión") accion=revision ;;
             *)
               if [[ -z "$COMPRA" ]]; then
                 echo "::error::Para terminar una compra pendiente, pega su número en el campo compra"

@@ -4,7 +4,7 @@ name: Desplegar en Arbitrum Sepolia
 # Secrets del environment "arbitrum-sepolia" (ver docs/contrato.md#despliegue-desde-github-actions):
 #   DEPLOYER_PRIVATE_KEY      clave que paga el gas del despliegue (solo testnet, con ETH de Sepolia)
 #   ARBITRUM_SEPOLIA_RPC_URL  URL de RPC de Arbitrum Sepolia
-#   ETHERSCAN_API_KEY         opcional: verifica el código en Arbiscan
+# El código se publica en Blockscout, que no necesita clave.
 
 on:
   workflow_dispatch:
@@ -16,7 +16,7 @@ on:
           - PagoAtomicoMXNB
           - CompraSeguraMXNB
         required: true
-        default: PagoAtomicoMXNB
+        default: CompraSeguraMXNB
       tesoreria:
         description: Wallet que recibe la comisión (0x...)
         required: true
@@ -70,6 +70,9 @@ jobs:
               echo "::error::El árbitro debe ser una wallet distinta del operador"
               exit 1
             fi
+          elif [[ -n "$ARBITRO_ADDRESS" ]]; then
+            echo "::error::Pusiste un árbitro, pero elegiste $CONTRATO, que no lo usa. ¿Querías desplegar CompraSeguraMXNB?"
+            exit 1
           fi
           for nombre in "${direcciones[@]}"; do
             valor="${!nombre}"
@@ -98,14 +101,12 @@ jobs:
         env:
           DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
           ARBITRUM_SEPOLIA_RPC_URL: ${{ secrets.ARBITRUM_SEPOLIA_RPC_URL }}
-          ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
         run: |
           set -euo pipefail
           # Quita espacios, saltos de línea y comillas que se cuelan al pegar los secrets
           limpiar() { local v="${1//[[:space:]]/}"; v="${v#[\"\']}"; v="${v%[\"\']}"; printf '%s' "$v"; }
           DEPLOYER_PRIVATE_KEY=$(limpiar "$DEPLOYER_PRIVATE_KEY")
           ARBITRUM_SEPOLIA_RPC_URL=$(limpiar "$ARBITRUM_SEPOLIA_RPC_URL")
-          ETHERSCAN_API_KEY=$(limpiar "$ETHERSCAN_API_KEY")
 
           if [[ -z "$DEPLOYER_PRIVATE_KEY" || -z "$ARBITRUM_SEPOLIA_RPC_URL" ]]; then
             echo "::error::Faltan los secrets DEPLOYER_PRIVATE_KEY o ARBITRUM_SEPOLIA_RPC_URL en el environment arbitrum-sepolia"
@@ -141,18 +142,36 @@ jobs:
             echo "::error::La wallet $desplegador no tiene ETH en Arbitrum Sepolia. Cárgala desde un faucet"
             exit 1
           fi
-          verificar=()
-          if [[ -n "$ETHERSCAN_API_KEY" ]]; then
-            verificar=(--verify --etherscan-api-key "$ETHERSCAN_API_KEY")
-          else
-            echo "::warning::Sin ETHERSCAN_API_KEY: el contrato se despliega sin verificar en Arbiscan"
-          fi
           forge script "script/Desplegar$CONTRATO.s.sol" \
             --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" \
             --private-key "$DEPLOYER_PRIVATE_KEY" \
-            --broadcast "${verificar[@]}"
+            --broadcast
+
+      # Aparte y sin bloquear: si falla, el contrato ya está desplegado y se puede verificar después
+      - name: Publicar el código en Blockscout
+        id: verificar
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          registro="broadcast/Desplegar$CONTRATO.s.sol/421614/run-latest.json"
+          direccion=$(jq -r '[.transactions[] | select(.transactionType == "CREATE")][0].contractAddress' "$registro")
+          if [[ "$CONTRATO" == "CompraSeguraMXNB" ]]; then
+            argumentos=$(cast abi-encode "c(address,address,address,address,uint16,address)" \
+              "$MXNB_ADDRESS" "$TESORERIA_ADDRESS" "$OPERADOR_ADDRESS" "$ARBITRO_ADDRESS" "$COMISION_BPS" "$OWNER_ADDRESS")
+          else
+            argumentos=$(cast abi-encode "c(address,address,address,uint16,address)" \
+              "$MXNB_ADDRESS" "$TESORERIA_ADDRESS" "$OPERADOR_ADDRESS" "$COMISION_BPS" "$OWNER_ADDRESS")
+          fi
+          forge verify-contract "$direccion" "contracts/$CONTRATO.sol:$CONTRATO" \
+            --chain 421614 \
+            --verifier blockscout \
+            --verifier-url https://arbitrum-sepolia.blockscout.com/api/ \
+            --constructor-args "$argumentos" \
+            --retries 8 --delay 15 --watch
 
       - name: Resumen
+        env:
+          VERIFICADO: ${{ steps.verificar.outcome }}
         run: |
           set -euo pipefail
           registro="broadcast/Desplegar$CONTRATO.s.sol/421614/run-latest.json"
@@ -169,6 +188,7 @@ jobs:
             echo "| Operador | \`$OPERADOR_ADDRESS\` |"
             echo "| Tesorería | \`$TESORERIA_ADDRESS\` |"
             echo "| Comisión | $COMISION_BPS bps |"
+            echo "| Código publicado en Blockscout | $([[ "$VERIFICADO" == "success" ]] && echo "Sí" || echo "No; el contrato funciona igual") |"
             if [[ "$CONTRATO" == "CompraSeguraMXNB" ]]; then
               echo "| Árbitro | \`$ARBITRO_ADDRESS\` |"
             else

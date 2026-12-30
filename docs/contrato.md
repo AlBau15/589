@@ -109,8 +109,8 @@ Antes de desplegar, el workflow comprueba que la RPC responde y es Arbitrum Sepo
 ### Lanzarlo
 
 1. **Actions → Desplegar en Arbitrum Sepolia → Run workflow** (rama `main`).
-2. Rellena tesorería, operador (la dirección de `OPERADOR_PRIVATE_KEY` del backend), owner y comisión.
-3. Al terminar, el resumen del job muestra la dirección del contrato con enlaces a Arbiscan. El registro del despliegue queda como artefacto `despliegue-arbitrum-sepolia`.
+2. Deja **PagoAtomicoMXNB** en *Contrato*. Rellena tesorería, operador (la dirección de `OPERADOR_PRIVATE_KEY` del backend), owner y comisión.
+3. Al terminar, el resumen del job muestra la dirección del contrato con enlaces a Blockscout. El registro del despliegue queda como artefacto `despliegue-arbitrum-sepolia`.
 4. En el backend, pon `ARBITRUM_TESTNET=1` y `CONTRATO_PAGOS=<dirección>`.
 
 Para mainnet, despliega a mano con el owner en un multisig y después de la auditoría.
@@ -143,7 +143,7 @@ Sirve para comprobar el contrato desplegado con una compra real: el comprador pa
 
 - Owner en un **multisig**, no en una wallet individual.
 - **Auditoría externa** del contrato.
-- Decidir la política de **reembolsos**: hoy el pago es definitivo porque los fondos van directo al creador.
+- Decidir la política de **reembolsos**: en este contrato el pago es definitivo porque los fondos van directo al creador. [`CompraSeguraMXNB`](compra-segura.md) explora la alternativa: apartar el pago hasta la entrega.
 
 ---
 

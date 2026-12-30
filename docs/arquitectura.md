@@ -27,7 +27,8 @@ Los usuarios se autentican con **Privy** y reciben una smart wallet (ERC-4337) e
 589/
 ├── .env.example              # Plantilla de configuración
 ├── contracts/
-│   └── PagoAtomicoMXNB.sol   # Contrato de pago atómico con reparto
+│   ├── PagoAtomicoMXNB.sol   # Contrato de pago atómico con reparto
+│   └── CompraSeguraMXNB.sol  # Pago apartado hasta la entrega (aún sin conectar al backend)
 ├── lib/                      # Submódulos: OpenZeppelin y forge-std
 ├── script/                   # Script de despliegue (Foundry)
 ├── test/

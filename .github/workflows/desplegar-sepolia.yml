@@ -1,6 +1,6 @@
 name: Desplegar en Arbitrum Sepolia
 
-# Se lanza a mano desde la pestaña Actions. Despliega PagoAtomicoMXNB en Arbitrum Sepolia (testnet).
+# Se lanza a mano desde la pestaña Actions. Despliega el contrato elegido en Arbitrum Sepolia (testnet).
 # Secrets del environment "arbitrum-sepolia" (ver docs/contrato.md#despliegue-desde-github-actions):
 #   DEPLOYER_PRIVATE_KEY      clave que paga el gas del despliegue (solo testnet, con ETH de Sepolia)
 #   ARBITRUM_SEPOLIA_RPC_URL  URL de RPC de Arbitrum Sepolia
@@ -9,6 +9,14 @@ name: Desplegar en Arbitrum Sepolia
 on:
   workflow_dispatch:
     inputs:
+      contrato:
+        description: Contrato que se despliega
+        type: choice
+        options:
+          - PagoAtomicoMXNB
+          - CompraSeguraMXNB
+        required: true
+        default: PagoAtomicoMXNB
       tesoreria:
         description: Wallet que recibe la comisión (0x...)
         required: true
@@ -19,9 +27,12 @@ on:
         description: Administrador del contrato, idealmente un multisig (0x...)
         required: true
       comision_bps:
-        description: Comisión en puntos básicos (500 = 5 %, máximo 3000)
+        description: Comisión en puntos básicos (500 = 5 %). Máximo 3000, o 1000 en CompraSeguraMXNB
         required: true
         default: "500"
+      arbitro:
+        description: Solo CompraSeguraMXNB - quien decide las disputas, distinto del operador (0x...)
+        required: false
 
 permissions:
   contents: read
@@ -44,19 +55,31 @@ jobs:
       OPERADOR_ADDRESS: ${{ inputs.operador }}
       OWNER_ADDRESS: ${{ inputs.owner }}
       COMISION_BPS: ${{ inputs.comision_bps }}
+      CONTRATO: ${{ inputs.contrato }}
+      ARBITRO_ADDRESS: ${{ inputs.arbitro }}
     steps:
       - name: Validar parámetros
         run: |
           set -euo pipefail
-          for nombre in TESORERIA_ADDRESS OPERADOR_ADDRESS OWNER_ADDRESS; do
+          direcciones=(TESORERIA_ADDRESS OPERADOR_ADDRESS OWNER_ADDRESS)
+          maximo=3000
+          if [[ "$CONTRATO" == "CompraSeguraMXNB" ]]; then
+            direcciones+=(ARBITRO_ADDRESS)
+            maximo=1000
+            if [[ "${ARBITRO_ADDRESS,,}" == "${OPERADOR_ADDRESS,,}" ]]; then
+              echo "::error::El árbitro debe ser una wallet distinta del operador"
+              exit 1
+            fi
+          fi
+          for nombre in "${direcciones[@]}"; do
             valor="${!nombre}"
             if [[ ! "$valor" =~ ^0x[0-9a-fA-F]{40}$ ]] || [[ "$valor" =~ ^0x0{40}$ ]]; then
               echo "::error::$nombre no es una dirección válida: $valor"
               exit 1
             fi
           done
-          if [[ ! "$COMISION_BPS" =~ ^[0-9]+$ ]] || (( COMISION_BPS > 3000 )); then
-            echo "::error::comision_bps debe ser un entero entre 0 y 3000: $COMISION_BPS"
+          if [[ ! "$COMISION_BPS" =~ ^[0-9]+$ ]] || (( 10#$COMISION_BPS > maximo )); then
+            echo "::error::comision_bps debe ser un entero entre 0 y $maximo: $COMISION_BPS"
             exit 1
           fi
 
@@ -124,7 +147,7 @@ jobs:
           else
             echo "::warning::Sin ETHERSCAN_API_KEY: el contrato se despliega sin verificar en Arbiscan"
           fi
-          forge script script/DesplegarPagoAtomicoMXNB.s.sol \
+          forge script "script/Desplegar$CONTRATO.s.sol" \
             --rpc-url "$ARBITRUM_SEPOLIA_RPC_URL" \
             --private-key "$DEPLOYER_PRIVATE_KEY" \
             --broadcast "${verificar[@]}"
@@ -132,25 +155,29 @@ jobs:
       - name: Resumen
         run: |
           set -euo pipefail
-          registro=broadcast/DesplegarPagoAtomicoMXNB.s.sol/421614/run-latest.json
+          registro="broadcast/Desplegar$CONTRATO.s.sol/421614/run-latest.json"
           direccion=$(jq -r '[.transactions[] | select(.transactionType == "CREATE")][0].contractAddress' "$registro")
           tx=$(jq -r '[.transactions[] | select(.transactionType == "CREATE")][0].hash' "$registro")
           {
-            echo "## PagoAtomicoMXNB desplegado en Arbitrum Sepolia"
+            echo "## $CONTRATO desplegado en Arbitrum Sepolia"
             echo ""
             echo "| | |"
             echo "|---|---|"
-            echo "| Contrato | [\`$direccion\`](https://sepolia.arbiscan.io/address/$direccion) |"
-            echo "| Transacción | [\`$tx\`](https://sepolia.arbiscan.io/tx/$tx) |"
+            echo "| Contrato | [\`$direccion\`](https://arbitrum-sepolia.blockscout.com/address/$direccion) |"
+            echo "| Transacción | [\`$tx\`](https://arbitrum-sepolia.blockscout.com/tx/$tx) |"
             echo "| Owner | \`$OWNER_ADDRESS\` |"
             echo "| Operador | \`$OPERADOR_ADDRESS\` |"
             echo "| Tesorería | \`$TESORERIA_ADDRESS\` |"
             echo "| Comisión | $COMISION_BPS bps |"
-            echo ""
-            echo "En el backend: \`ARBITRUM_TESTNET=1\` y \`CONTRATO_PAGOS=$direccion\`."
+            if [[ "$CONTRATO" == "CompraSeguraMXNB" ]]; then
+              echo "| Árbitro | \`$ARBITRO_ADDRESS\` |"
+            else
+              echo ""
+              echo "En el backend: \`ARBITRUM_TESTNET=1\` y \`CONTRATO_PAGOS=$direccion\`."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
           name: despliegue-arbitrum-sepolia
-          path: broadcast/DesplegarPagoAtomicoMXNB.s.sol/421614/run-latest.json
+          path: broadcast/Desplegar${{ inputs.contrato }}.s.sol/421614/run-latest.json

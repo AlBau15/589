@@ -135,7 +135,7 @@ export async function revisarPlataforma({ publico, cuenta, contrato, monto }) {
   return { token, comisionBps };
 }
 
-const confirmar = async (publico, hash) => {
+export const confirmar = async (publico, hash) => {
   const recibo = await publico.waitForTransactionReceipt({ hash });
   if (recibo.status !== 'success') throw new Error(`La transacción ${hash} se revirtió`);
   return recibo;
